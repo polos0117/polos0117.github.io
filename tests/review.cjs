@@ -45,7 +45,8 @@ assert.equal(R.imageURL(el, "o'x_fantasy_game_keyart_f.webp", {}, true), 'https:
 { const sm = R.PROJECTS.find(p => p.key === 'sam'), a = '관우_samguk_api25_f.webp', b = '관우_samguk_api25_f_casual1.webp', doc = { where: { [b]: 1 } };
   assert.equal(R.imageURL(sm, a, doc), 'https://polos0117.github.io/sam-atelier-img/img/' + encodeURIComponent(a));
   assert.equal(R.imageURL(sm, b, doc, true), 'https://polos0117.github.io/sam-atelier-img-2/img/thumb/' + encodeURIComponent(b));
-  assert(sm.imgRepos[0] === 'sam-atelier-img' && sm.upload === 'sam-atelier-img-2', '삼국지 그림 저장소 차례 · 올리는 곳'); }
+  assert(sm.imgRepos[0] === 'sam-atelier-img' && sm.upload === 'sam-atelier-img-4', '삼국지 그림 저장소 차례 · 올리는 곳(2026-11-30 넷째)');
+  assert.equal(R.imageURL(sm, b, { where: { [b]: 3 } }), 'https://polos0117.github.io/sam-atelier-img-4/img/' + encodeURIComponent(b)); }
 
 /* 옆 공방 저장소의 등록부 — 모든 등록 파일을 읽고(화풍 열쇠는 공방마다 그 공방 표), 후보는 최근 날부터 */
 for (const p of R.PROJECTS) assert.equal(p.styleTable, 'data/style.json', p.key + ' 화풍 표');
