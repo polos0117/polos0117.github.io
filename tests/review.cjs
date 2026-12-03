@@ -41,6 +41,10 @@ assert.equal(R.parseFile(pk, '제크로무_unknown_style_f.webp'), null, '모르
 /* 그림 주소 — 포켓몬 · 삼국지는 where 로 저장소 */
 assert.equal(R.imageURL(pk, 'a_light_glossy_promo_f.webp', { where: { 'a_light_glossy_promo_f.webp': 3 } }), 'https://polos0117.github.io/pkm-atelier-img-4/img/a_light_glossy_promo_f.webp');
 assert.equal(R.imageURL(el, "o'x_fantasy_game_keyart_f.webp", {}, true), 'https://polos0117.github.io/element-atelier-img/img/thumb/o%27x_fantasy_game_keyart_f.webp');
+/* 원소 넷 · 포켓몬 여섯(2026-12-03) — 새 그림은 끝 저장소, where 번호 = imgRepos 차례 */
+assert(el.upload === 'element-atelier-img-4' && el.imgRepos.length === 4 && pk.upload === 'pkm-atelier-img-6' && pk.imgRepos.length === 6, '원소 · 포켓몬 그림 저장소 차례 · 올리는 곳');
+assert.equal(R.imageURL(el, 'x_f.webp', { where: { 'x_f.webp': 3 } }), 'https://polos0117.github.io/element-atelier-img-4/img/x_f.webp');
+assert.equal(R.imageURL(pk, 'x_f.webp', { where: { 'x_f.webp': 5 } }), 'https://polos0117.github.io/pkm-atelier-img-6/img/x_f.webp');
 /* 삼국지도 둘(2026-11-12) — where 1 은 sam-atelier-img-2, 적히지 않은 것은 첫 저장소. 잠금 파일은 첫 저장소 */
 { const sm = R.PROJECTS.find(p => p.key === 'sam'), a = '관우_samguk_api25_f.webp', b = '관우_samguk_api25_f_casual1.webp', doc = { where: { [b]: 1 } };
   assert.equal(R.imageURL(sm, a, doc), 'https://polos0117.github.io/sam-atelier-img/img/' + encodeURIComponent(a));

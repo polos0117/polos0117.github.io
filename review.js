@@ -71,7 +71,7 @@
   function steps(list) { return list.map(function (s) { return typeof s === 'string' ? { label: s } : s; }); }
   var PROJECTS = [
     { key: 'pkm', name: '포켓몬 연구소', c: '#f4c542', repo: 'pkm-atelier', unit: '포켓몬',
-      imgRepos: ['pkm-atelier-img', 'pkm-atelier-img-2', 'pkm-atelier-img-3', 'pkm-atelier-img-4'], upload: 'pkm-atelier-img-4', claims: false,
+      imgRepos: ['pkm-atelier-img', 'pkm-atelier-img-2', 'pkm-atelier-img-3', 'pkm-atelier-img-4', 'pkm-atelier-img-5', 'pkm-atelier-img-6'], upload: 'pkm-atelier-img-6', claims: false,
       /* 화풍 열쇠는 공방마다 그 공방 표(styleTable — pkm 은 lib/prompt-spec.js ART_STYLES 에서 뽑은 것, 내린 화풍도 옛 이름 읽기에 남는다)를 읽는다(useStyles). styles 는 표를 못 받을 때의 사본(2026-11-12) */
       styleTable: 'data/style.json',
       styles: ['cinematic_semi_real', 'game_keyart', 'glossy_kr_game', 'glossy_promo', 'mecha_cinematic_keyart', 'game_cgi', 'semi_real_paint', 'photoreal', 'anime_illust', 'cel_anime', 'painterly', 'retro_anime', 'ink_wash', 'bright_catalog', 'anime_gloss', 'gloss_daylight', 'anime_25d', 'anime_25d_gloss'],
@@ -83,8 +83,8 @@
         '지시문은 생성기 · 지시문 묶음(tools/prompt-pack.cjs)의 출력 그대로 — 세션이 고쳐 쓰지 않았는지 prompt-pack submitted 로 대조.',
         '원작 생물 · 두 번째 인물 · 글자 없음. 모티프는 판 · 언더슈트 · 머리 · 장신구로만.',
         '다시 그린 그림은 앞 그림의 sha256 을 records/<캐릭터>-<날짜>-*/replacement.json 에, 앞 판은 git 이력에 남긴다.'],
-      gen: ['세로 2:3 · 1024×1536', 'WebP 품질 85 · method 6', '그림 저장소: pkm-atelier-img-4(새로 올리는 곳)', '일상컷은 경장 그림을 첨부(얼굴 · 화풍을 첨부에 맡기는 STYLE · FACE · 표정 줄)', '안전 필터: 같은 지시문 한 번 더 → 노출 한 단계씩 → 계획 한 번 바꿈 → 보고'],
-      post: steps(['원본 PNG → WebP(품질 85 · method 6) — PNG 는 올리지 않는다', '기록 폴더 records/<캐릭터>-<날짜>-<종류>/ 에 지시문 · qa.json · classification.json', '교체면 replacement.json 에 앞 그림 sha256 · 날짜 · 까닭', 'pkm-atelier-img-4 main 에 커밋 하나로 올림(강제 push 없음)', '그림 등록 워크플로가 썸네일 · data/img.json 을 올렸는지 확인']) },
+      gen: ['세로 2:3 · 1024×1536', 'WebP 품질 85 · method 6', '그림 저장소: pkm-atelier-img-6(새로 올리는 곳 — 교체는 그 파일이 있는 저장소)', '일상컷은 경장 그림을 첨부(얼굴 · 화풍을 첨부에 맡기는 STYLE · FACE · 표정 줄)', '안전 필터: 같은 지시문 한 번 더 → 노출 한 단계씩 → 계획 한 번 바꿈 → 보고'],
+      post: steps(['원본 PNG → WebP(품질 85 · method 6) — PNG 는 올리지 않는다', '기록 폴더 records/<캐릭터>-<날짜>-<종류>/ 에 지시문 · qa.json · classification.json', '교체면 replacement.json 에 앞 그림 sha256 · 날짜 · 까닭', 'pkm-atelier-img-6 main 에 커밋 하나로 올림(교체는 그 파일이 있는 저장소 · 강제 push 없음)', '그림 등록 워크플로가 썸네일 · data/img.json 을 올렸는지 확인']) },
     { key: 'book', name: '책의 서재', c: '#e39b6b', repo: 'book-atelier', unit: '책',
       imgRepos: ['book-atelier-img'], claims: true, styleTable: 'data/style.json', styles: ['literary_fantasy'],
       slots: ['begin_open', 'middle_open', 'end_open', 'begin', 'middle', 'end'], webp: { q: 90, m: 6 },
@@ -110,7 +110,8 @@
       gen: ['세로 2:3 · 1024×1536', 'WebP 품질 90 · method 6', '잠금: tools/image-claim.cjs', '안전 필터: 다시 → 노출 낮춤 → 계획 한 번 바꿈'],
       post: steps(['WebP(품질 90 · method 6), 기록에 원본 sha256', '교체면 replacement.json', 'game-atelier-img main 에 커밋 하나', 'image-claim done <게임> --execution <id>', '썸네일 · 등록부 갱신 확인']) },
     { key: 'element', name: '원소의 섬', c: '#5fd3e8', repo: 'element-atelier', unit: '카드',
-      imgRepos: ['element-atelier-img'], claims: true, styleTable: 'data/style.json', styles: ['game_keyart', 'game_cgi', 'cinematic_keyart', 'jp_paint_anime'],
+      /* 그림 저장소 넷(2026-12-03): 0 ~ 2 번 닫힘(교체만 · 기록 · 잠금은 그대로 0 번), 3 번 element-atelier-img-4 열림. 주소는 등록부 where 로 */
+      imgRepos: ['element-atelier-img', 'element-atelier-img-2', 'element-atelier-img-3', 'element-atelier-img-4'], upload: 'element-atelier-img-4', claims: true, styleTable: 'data/style.json', styles: ['game_keyart', 'game_cgi', 'cinematic_keyart', 'jp_paint_anime'],
       slots: ['fantasy', 'steampunk', 'mecha'], worldSlots: true, webp: { q: 90, m: 6 },
       ruleSets: BASE_SETS.concat(['text-element', 'casual-ref']),
       rules: [
@@ -120,7 +121,7 @@
         '일상컷은 세계 그림을 첨부(세계마다 다섯 장). 세계 그림이 없으면 일상컷을 만들지 않는다.',
         '기본 화풍 jp_paint_anime(그 전 그림은 game_keyart 그대로). 화풍 판은 기록 styleVersion 에.'],
       gen: ['세로 2:3 · 1024×1536', 'WebP 품질 90 · method 6', '기록: records/<카드>/<세계>[-casualN].<화풍>-ui.json', '잠금: tools/image-claim.cjs claim · done', '교체: records/replacement.json + img/thumb/<파일> 지우기'],
-      post: steps(['WebP(품질 90 · method 6), 기록 JSON(prompt · styleVersion · generation{png_sha256 · prompt_sha256 · ref_sha256} · qa · acceptance)', '교체면 records/replacement.json 에 {file · replaced · old_webp_sha256 · old_png_sha256 · old_date · why}, img/thumb/<파일> 지움', 'element-atelier-img main 에 커밋 하나', 'image-claim done <카드> --execution <id>', '썸네일 워크플로 성공 확인']) },
+      post: steps(['WebP(품질 90 · method 6), 기록 JSON(prompt · styleVersion · generation{png_sha256 · prompt_sha256 · ref_sha256} · qa · acceptance)', '교체면 records/replacement.json 에 {file · replaced · old_webp_sha256 · old_png_sha256 · old_date · why}, img/thumb/<파일> 지움', 'element-atelier-img-4 main 에 커밋 하나(교체는 그 파일이 있는 저장소 · 기록은 element-atelier-img)', 'image-claim done <카드> --execution <id>', '썸네일 워크플로 성공 확인']) },
     { key: 'myth', name: '신화 무기 대장간', c: '#d9b45a', repo: 'myth-atelier', unit: '무기',
       imgRepos: ['myth-atelier-img'], claims: true, styleTable: 'data/style.json', styles: ['game_keyart', 'cinematic_semi_real', 'glossy_kr_game', 'game_cgi', 'semi_real_paint', 'glossy_promo', 'mecha_cinematic_keyart', 'photoreal', 'anime_illust', 'cel_anime', 'painterly', 'retro_anime', 'ink_wash', 'bright_catalog'],
       slots: [], webp: { q: 90, m: 6 },
@@ -171,7 +172,7 @@
   }
   function slotKey(item) { return [item.project, item.card, item.place || item.slot || ''].join('|'); }
 
-  /* 그림 주소 — 포켓몬 · 삼국지는 where(파일 → 저장소 번호, imgRepos 차례) */
+  /* 그림 주소 — 포켓몬 · 원소 · 삼국지는 where(파일 → 저장소 번호, imgRepos 차례) */
   function imageURL(p, file, doc, thumb) {
     var n = (doc && doc.where && doc.where[file]) || 0, repo = p.imgRepos[n] || p.imgRepos[0];
     return 'https://polos0117.github.io/' + repo + '/img/' + (thumb ? 'thumb/' : '') + encodeURIComponent(file).replace(/'/g, '%27');

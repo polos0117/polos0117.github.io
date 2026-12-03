@@ -24,13 +24,13 @@
       link: function (card, file) { return '/atelier/dex.html?' + qs({ mech: card, pic: file }); } },
     { a: 'book', repo: 'book-atelier', name: '책의 서재', c: '#e39b6b', bases: [G + '/book-atelier-img/img/'],
       link: function (card, file) { return '/book-atelier/dex.html?' + qs({ book: card, pic: file }); } },
-    { a: 'pkm', repo: 'pkm-atelier', name: '포켓몬 연구소', c: '#f4c542', index: true, bases: [1, 2, 3, 4, 5].map(function (i) { return G + '/pkm-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),
+    { a: 'pkm', repo: 'pkm-atelier', name: '포켓몬 연구소', c: '#f4c542', index: true, bases: [1, 2, 3, 4, 5, 6].map(function (i) { return G + '/pkm-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),
       link: function (card, file) { return '/pkm-atelier/dex.html?' + qs({ mech: card, pic: file }); } },
     { a: 'myth', repo: 'myth-atelier', name: '신화 무기 대장간', c: '#d9b45a', bases: [G + '/myth-atelier-img/img/'],
       link: function (card, file) { return '/myth-atelier/dex.html?' + qs({ card: card, pic: file }); } },
     { a: 'game', repo: 'game-atelier', name: '게임 오락실', c: '#ff6ad5', bases: [G + '/game-atelier-img/img/'],
       link: function (card, file) { return '/game-atelier/dex.html?' + qs({ game: card, pic: file }); } },
-    { a: 'element', repo: 'element-atelier', name: '원소의 섬', c: '#5fd3e8', index: true, bases: [1, 2, 3].map(function (i) { return G + '/element-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),
+    { a: 'element', repo: 'element-atelier', name: '원소의 섬', c: '#5fd3e8', index: true, bases: [1, 2, 3, 4].map(function (i) { return G + '/element-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),
       /* 원소는 주소가 층이다(lib/walk-core.js) — 나라 n = 카드 열쇠 앞 마디, 목록 층에서 그 카드 · 그 그림 */
       link: function (card, file) { return '/element-atelier/index.html?' + qs({ n: String(card).split('-')[0], mode: 'list', card: card, pic: file }); } },
     { a: 'samguk', repo: 'sam-atelier', name: '삼국지 군막', c: '#c9a227', index: true, bases: [1, 2, 3, 4].map(function (i) { return G + '/sam-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-11-30 넷째 저장소 sam-atelier-img-4 — 사용자 「삼국지 공방만 이미지 저장소 3번 거의 다 차서 4번으로 옮겨줘」 */
