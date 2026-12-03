@@ -111,7 +111,7 @@
       post: steps(['WebP(품질 90 · method 6), 기록에 원본 sha256', '교체면 replacement.json', 'game-atelier-img main 에 커밋 하나', 'image-claim done <게임> --execution <id>', '썸네일 · 등록부 갱신 확인']) },
     { key: 'element', name: '원소의 섬', c: '#5fd3e8', repo: 'element-atelier', unit: '카드',
       /* 그림 저장소 넷(2026-12-03): 0 ~ 2 번 닫힘(교체만 · 기록 · 잠금은 그대로 0 번), 3 번 element-atelier-img-4 열림. 주소는 등록부 where 로 */
-      imgRepos: ['element-atelier-img', 'element-atelier-img-2', 'element-atelier-img-3', 'element-atelier-img-4'], upload: 'element-atelier-img-4', claims: true, styleTable: 'data/style.json', styles: ['game_keyart', 'game_cgi', 'cinematic_keyart', 'jp_paint_anime'],
+      imgRepos: ['element-atelier-img', 'element-atelier-img-2', 'element-atelier-img-3', 'element-atelier-img-4'], upload: 'element-atelier-img-4', claims: true, styleTable: 'data/style.json', styles: ['game_keyart', 'game_cgi', 'cinematic_keyart', 'jp_paint_anime', 'jp_paint_anime_r2', 'anime_25d_paint'],
       slots: ['fantasy', 'steampunk', 'mecha'], worldSlots: true, webp: { q: 90, m: 6 },
       ruleSets: BASE_SETS.concat(['text-element', 'casual-ref']),
       rules: [
@@ -119,7 +119,7 @@
         '그 원소의 기호와 원자 번호는 읽혀도 된다 — 그 밖의 글자 · 숫자 · 로고는 안 된다.',
         '세계(판타지 · 스팀펑크 · 메카)마다 다른 사람. 세계 그림은 기준 그림 없이 한 장씩.',
         '일상컷은 세계 그림을 첨부(세계마다 다섯 장). 세계 그림이 없으면 일상컷을 만들지 않는다.',
-        '기본 화풍 jp_paint_anime(그 전 그림은 game_keyart 그대로). 화풍 판은 기록 styleVersion 에.'],
+        '기본 화풍 anime_25d_paint(2026-12-01 — 애니 2.5D · 유화 배경, 판 사슬 jp_paint_anime_r2 → jp_paint_anime). 그 전 그림은 그 화풍 그대로. 화풍 판은 기록 styleVersion 에.'],
       gen: ['세로 2:3 · 1024×1536', 'WebP 품질 90 · method 6', '기록: records/<카드>/<세계>[-casualN].<화풍>-ui.json', '잠금: tools/image-claim.cjs claim · done', '교체: records/replacement.json + img/thumb/<파일> 지우기'],
       post: steps(['WebP(품질 90 · method 6), 기록 JSON(prompt · styleVersion · generation{png_sha256 · prompt_sha256 · ref_sha256} · qa · acceptance)', '교체면 records/replacement.json 에 {file · replaced · old_webp_sha256 · old_png_sha256 · old_date · why}, img/thumb/<파일> 지움', 'element-atelier-img-4 main 에 커밋 하나(교체는 그 파일이 있는 저장소 · 기록은 element-atelier-img)', 'image-claim done <카드> --execution <id>', '썸네일 워크플로 성공 확인']) },
     { key: 'myth', name: '신화 무기 대장간', c: '#d9b45a', repo: 'myth-atelier', unit: '무기',
@@ -149,9 +149,10 @@
   ];
   function project(key) { for (var i = 0; i < PROJECTS.length; i++) if (PROJECTS[i].key === key) return PROJECTS[i]; return null; }
 
-  /* ── 파일 이름 → 카드 · 자리 ── <카드>[_<자리>]_<화풍>_f[_casualN|_extraN|_awaken|_cursed|_skin_<열쇠>[_awaken|_cursed]].webp */
+  /* ── 파일 이름 → 카드 · 자리 ── <카드>[_<자리>]_<화풍>_f[_casualN|_extraN|_awaken|_cursed|_skin_<열쇠>[_awaken|_cursed]].webp
+     전경(원소 · 도시 — 인물 없는 세계 풍경, 2026-12-03): <카드>_<세계>_<화풍>_vista.webp → cut 'vista' */
   function parseFile(p, file) {
-    var m = /^(.+)_f(?:_(casual\d+|extra\d+|awaken|cursed|skin_[a-z0-9]+(?:_awaken|_cursed)?))?\.webp$/.exec(file || '');
+    var m = /^(.+)_f(?:_(casual\d+|extra\d+|awaken|cursed|skin_[a-z0-9]+(?:_awaken|_cursed)?))?\.webp$/.exec(file || '') || /^(.+)_(vista)\.webp$/.exec(file || '');
     if (!m) return null;
     var head = m[1], cut = m[2] || '', style = '', styles = (p.styles || []).slice().sort(function (a, b) { return b.length - a.length; });
     for (var i = 0; i < styles.length; i++) { var s = '_' + styles[i]; if (head.length > s.length && head.slice(-s.length) === s) { style = styles[i]; head = head.slice(0, -s.length); break; } }

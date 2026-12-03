@@ -50,6 +50,8 @@ const { chromium } = require('playwright');
   const doc = JSON.parse(fs.readFileSync(path.join(SIB, 'element-atelier/data/img.json'), 'utf8'));
   R.useStyles(R.project('element'), JSON.parse(fs.readFileSync(path.join(SIB, 'element-atelier/data/style.json'), 'utf8')));   // 화면처럼 그 공방 화풍 표로
   const first = R.candidates(R.project('element'), doc, { limit: 40 }).find(c => !c.info.cut);
+  /* 그 그림이 있는 그림 저장소(등록부 where — 원소 넷, 2026-12-03) */
+  const imgDir = path.join(SIB, R.project('element').imgRepos[(doc.where || {})[first.file] || 0], 'img');
   await page.fill('#q', first.info.card);
   const tileSel = '.tile:has-text("' + first.info.place + '")';
   await page.click(tileSel + ' >> nth=0');
@@ -70,12 +72,12 @@ const { chromium } = require('playwright');
   assert.match(await page.textContent('#meta-original'), /2:3 맞음/);
   await page.click('[data-hash="original"]');
   await page.waitForFunction(() => /sha256 [0-9a-f]{64}/.test(document.querySelector('#meta-original').textContent));
-  const want = crypto.createHash('sha256').update(fs.readFileSync(path.join(SIB, 'element-atelier-img/img', first.file))).digest('hex');
+  const want = crypto.createHash('sha256').update(fs.readFileSync(path.join(imgDir, first.file))).digest('hex');
   assert.match(await page.textContent('#meta-original'), new RegExp(want), '원본 sha256 = 파일 sha256');
   assert.match(await page.textContent('#meta-original'), /WebP/);
   /* 보정 시안 — 이 기기 파일(옆 그림의 일상컷 하나) */
-  const altFile = fs.readdirSync(path.join(SIB, 'element-atelier-img/img')).find(f => f !== first.file && f.endsWith('.webp'));
-  await page.setInputFiles('[data-pick="revised"]', path.join(SIB, 'element-atelier-img/img', altFile));
+  const altFile = fs.readdirSync(imgDir).find(f => f !== first.file && f.endsWith('.webp'));
+  await page.setInputFiles('[data-pick="revised"]', path.join(imgDir, altFile));
   await page.waitForFunction(() => /sha256 [0-9a-f]{64}/.test((document.querySelector('#meta-revised') || {}).textContent || ''));
   await page.click('[data-cmode="slide"]');
   await page.waitForSelector('#slider input[type=range]');
