@@ -37,7 +37,10 @@
       link: function (card, file) { return '/sam-atelier/dex.html?' + qs({ card: card, pic: file }); } },
     { a: 'city', repo: 'city-atelier', name: '도시공방', c: '#9fd3a8', index: true, bases: [1, 2].map(function (i) { return G + '/city-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-11-28 둘째 저장소 city-atelier-img-2 — 사용자 「도시공방 이미지 저장소 바꿔줘. 2번으로」 */
       /* 도시는 ?tab=dex&city=<도시>&card=<도시 또는 도시-명소>&pic= (lib/walk-core.js · city-view.js 즐겨찾기 link 와 같다) */
-      link: function (card, file) { return '/city-atelier/index.html?' + qs({ tab: 'dex', city: String(card).split('-')[0], card: card, pic: file }); } }
+      link: function (card, file) { return '/city-atelier/index.html?' + qs({ tab: 'dex', city: String(card).split('-')[0], card: card, pic: file }); } },
+    /* 신수(2026-12-05 사용자 「응 그것도 넣어줘」) — 그림 저장소 하나, 썸네일 없음(lib/img.js thumbURL = 원본). 도감 주소 ?c=<신수>&w=<세계>&p=<파일>, 세계는 파일 이름 <신수>_<세계>_… */
+    { a: 'bestiary', repo: 'bestiary-atelier', name: '신수 성소', c: '#e86a6a', index: true, nothumb: true, bases: [G + '/bestiary-atelier-img/img/'],
+      link: function (card, file) { return '/bestiary-atelier/?' + qs({ c: card, w: String(file).slice(String(card).length + 1).split('_')[0], pic: file }); } }
   ];
   var BY = {}; ATELIERS.forEach(function (d) { BY[d.a] = d; });
   function qs(o) { var p = new URLSearchParams(); for (var k in o) p.set(k, o[k]); return p.toString(); }
@@ -48,19 +51,19 @@
     if (!src) return null;
     try { var win = {}; (new Function('window', String(src)))(win); var L = win.AtelierImg; return L && typeof L.imgURL === 'function' && typeof L.thumbURL === 'function' ? L : null; } catch (e) { return null; }
   }
-  function fallbackLib(bases) {
+  function fallbackLib(bases, nothumb) {
     var W = {};
     function base(f) { return bases[W[f]] || bases[0]; }
     return { BASES: bases, fallback: true,
       setShards: function (doc) { var w = (doc && doc.where) || {}, k; W = {}; for (k in w) if (w[k] > 0 && w[k] < bases.length && w[k] === Math.floor(w[k])) W[k] = w[k]; },
-      imgURL: function (f) { return base(f) + enc(f); }, thumbURL: function (f) { return base(f) + 'thumb/' + enc(f); } };
+      imgURL: function (f) { return base(f) + enc(f); }, thumbURL: function (f) { return base(f) + (nothumb ? '' : 'thumb/') + enc(f); } };
   }
 
   /* ── 이름 ── */
   var KIND_KO = { world: '세계 · 폼 그림', casual: '일상컷', own: '90번 컷', vista: '전경', other: '특별컷' };
   var KIND_ORDER = ['world', 'casual', 'own', 'vista', 'other'];
   /* 세계 — 공방마다 조금 다른 한글(삼국지 「중세 판타지」 · 원소 「판타지」)을 거르기 칸에서는 하나로 */
-  var WORLD_KO = { fantasy: '판타지', steampunk: '스팀펑크', cyberpunk: '사이버펑크', mecha: '메카', samguk: '삼국시대' };
+  var WORLD_KO = { fantasy: '판타지', steampunk: '스팀펑크', cyberpunk: '사이버펑크', mecha: '메카', samguk: '삼국시대', lore: '전승', solarpunk: '솔라펑크' };
   var DESIGN_KO = { req: '필수 갈래', cos: '게임 코스프레', free: '자유 설계', own: '캐릭터만의 컷', plain: '그 밖' };
   var DESIGN_ORDER = ['req', 'cos', 'free', 'own', 'plain'];
   var NEW_DAYS = ['1', '3', '7', '30'], NEW_KO = { 1: '오늘', 3: '3일', 7: '7일', 30: '30일' };
@@ -106,7 +109,7 @@
     if (typeof def === 'string') def = BY[def];
     doc = doc || {}; meta = meta || {};
     var am = (meta.ateliers && meta.ateliers[def.a]) || {}, names = am.names || {}, worlds = am.worlds || {}, forms = am.forms || {}, styles = meta.styles || {};
-    lib = lib || fallbackLib(def.bases);
+    lib = lib || fallbackLib(def.bases, def.nothumb);
     if (lib.setShards) lib.setShards(doc);
     var ctx = { def: def, lib: lib };
     var ix = {}, ixName = {};
@@ -290,7 +293,7 @@
       states[a] = { state: 'loading', n: 0 }; tell();
       return Promise.all([meta(), get(root_ + '/data/img.json'), d.index ? get(root_ + '/data/casual-index.json').catch(function () { return null; }) : null, get(root_ + '/lib/img.js', 'text').catch(function () { return null; })])
         .then(function (x) {
-          var rows = normalize(d, x[1], x[2], x[0], libFrom(x[3]) || fallbackLib(d.bases));
+          var rows = normalize(d, x[1], x[2], x[0], libFrom(x[3]) || fallbackLib(d.bases, d.nothumb));
           rowsBy[a] = rows; states[a] = { state: 'done', n: rows.length, index: !!(x[2] && x[2].rows) }; tell();
           if (o.onAtelier) try { o.onAtelier(a, rows); } catch (e) {}
         }, function (e) { states[a] = { state: 'error', n: 0, error: String(e && e.message || e) }; tell(); });

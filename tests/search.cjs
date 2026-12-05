@@ -17,13 +17,13 @@ const hasSib = repo => fs.existsSync(sib(repo, 'lib/img.js'));
 
 /* ── 공방 표 — 지도 · 즐겨찾기와 같은 이름 · 색 ── */
 const favHTML = fs.readFileSync(path.join(ROOT, 'favorites.html'), 'utf8');
-assert.deepEqual(G.ATELIERS.map(d => d.a), ['gundam', 'book', 'pkm', 'myth', 'game', 'element', 'samguk', 'city'], '공방 여덟 — 즐겨찾기 차례');
+assert.deepEqual(G.ATELIERS.map(d => d.a), ['gundam', 'book', 'pkm', 'myth', 'game', 'element', 'samguk', 'city', 'bestiary'], '공방 아홉 — 즐겨찾기 차례');
 for (const d of G.ATELIERS) {
   const m = favHTML.match(new RegExp(`\\b${d.a}: \\{ room: '\\w+', name: '([^']+)', c: '(#[0-9a-f]{6})'`));
   assert(m, d.a + ' 즐겨찾기 표'); assert.equal(d.name, m[1], d.a + ' 이름'); assert.equal(d.c, m[2], d.a + ' 색');
   assert(fs.existsSync(path.join(FIX, d.repo, 'data', 'img.json')), d.a + ' fixture');
 }
-assert.deepEqual(G.ATELIERS.filter(d => d.index).map(d => d.a), ['pkm', 'element', 'samguk', 'city'], '일상컷 색인이 있는 공방 넷');
+assert.deepEqual(G.ATELIERS.filter(d => d.index).map(d => d.a), ['pkm', 'element', 'samguk', 'city', 'bestiary'], '일상컷 색인이 있는 공방 다섯');
 
 /* ── 줄로 풀기 ── */
 const by = {};
@@ -38,7 +38,8 @@ for (const d of G.ATELIERS) {
   for (const r of by[d.a]) {
     assert(G.KIND_ORDER.includes(r.kind), d.a + ' 종류 ' + r.kind);
     assert.equal(r.atelier, d.a); assert(r.cardName, d.a + ' 카드 이름');
-    assert.match(r.thumb, /^https:\/\/polos0117\.github\.io\/[^/]+\/img\/thumb\//, d.a + ' 썸네일 주소'); assert.equal(r.full, r.thumb.replace('/thumb/', '/'), d.a + ' 원본 주소');
+    if (d.nothumb) assert.equal(r.thumb, r.full, d.a + ' 썸네일 없음 — 원본 주소');   /* 신수 — 그림 저장소에 thumb/ 가 없다 */
+    else { assert.match(r.thumb, /^https:\/\/polos0117\.github\.io\/[^/]+\/img\/thumb\//, d.a + ' 썸네일 주소'); assert.equal(r.full, r.thumb.replace('/thumb/', '/'), d.a + ' 원본 주소'); }
     assert(r.link.startsWith('/' + d.repo + '/'), d.a + ' 그 공방으로');
     assert.equal(new URLSearchParams(r.link.split('?')[1]).get('pic'), r.file, d.a + ' link 의 pic = 파일');
     assert.equal(r.added, (doc.added[r.file] || '').slice(0, 10), d.a + ' 들어온 날');
@@ -117,13 +118,22 @@ for (const d of G.ATELIERS.filter(x => x.index)) {
   }
 }
 
+/* 신수(2026-12-05) — 세계 그림 · 일상컷 · 90번, 색인 설명, 도감 주소 ?c=&w=&pic=, 썸네일 없음 */
+{
+  const w = one('bestiary', /_fantasy_bestiary_paint_gloss_f\.webp$/), c1 = one('bestiary', /_fantasy_bestiary_paint_gloss_f_casual1\.webp$/), c90 = one('bestiary', /_fantasy_bestiary_paint_gloss_f_casual90\.webp$/);
+  assert.equal(w.kind, 'world'); assert.equal(w.worldKo, '판타지'); assert.equal(w.cardName, '구미호');
+  assert.equal(c1.kind, 'casual'); assert(c1.casual, '신수 일상컷 설명'); assert.equal(c90.kind, 'own');
+  assert.equal(c1.link, '/bestiary-atelier/?c=gumiho&w=fantasy&pic=' + encodeURIComponent(c1.file));
+  assert.equal(c1.thumb, c1.full);
+}
+
 /* ── 그림 주소 — 공방의 lib/img.js 를 그대로(옆 저장소가 있을 때) = 사본 BASES ── */
 for (const d of G.ATELIERS) {
   if (!hasSib(d.repo)) { console.log('  (건너뜀) 옆 저장소 없음: ' + d.repo); continue; }
   const L = G.libFrom(fs.readFileSync(sib(d.repo, 'lib/img.js'), 'utf8'));
   assert(L, d.a + ' lib/img.js 를 따로 된 창에서 돌린다');
   if (L.BASES) assert.deepEqual(G.fallbackLib(d.bases).BASES, L.BASES, d.a + ' 사본 BASES = 공방 BASES');
-  const doc = JSON.parse(fs.readFileSync(sib(d.repo, 'data/img.json'), 'utf8')), F = G.fallbackLib(d.bases);
+  const doc = JSON.parse(fs.readFileSync(sib(d.repo, 'data/img.json'), 'utf8')), F = G.fallbackLib(d.bases, d.nothumb);
   if (L.setShards) L.setShards(doc); F.setShards(doc);
   const some = Object.keys(doc.added || {}).filter((_, i) => i % 97 === 0).concat(Object.keys(doc.where || {}).slice(0, 20));
   for (const f of some) { assert.equal(F.thumbURL(f), L.thumbURL(f), d.a + ' 썸네일 ' + f); assert.equal(F.imgURL(f), L.imgURL(f), d.a + ' 원본 ' + f); }
@@ -192,7 +202,7 @@ const run = (q, o) => G.run(all, G.parse(q), Object.assign({ meta, now: NOW }, o
   assert.equal(G.values('pg', r0.counts, G.blank(), meta, all).find(x => x.v === pg || true).label.length > 0, true);
   /* 줄 세우기 — 새것 먼저 · 공방 · 카드 차례 · 섞기(씨앗이 같으면 같다) */
   const nw = r0.list; for (let i = 1; i < nw.length; i++) assert(nw[i - 1].t >= nw[i].t, '새것 먼저');
-  const cd = run('?sort=card').list; assert.equal(cd[0].atelier, 'gundam'); assert.equal(cd[cd.length - 1].atelier, 'city', '공방 차례');
+  const cd = run('?sort=card').list; assert.equal(cd[0].atelier, 'gundam'); assert.equal(cd[cd.length - 1].atelier, 'bestiary', '공방 차례');
   const s1 = run('?sort=shuffle&seed=42').list.map(r => r.file), s2 = run('?sort=shuffle&seed=42').list.map(r => r.file), s3 = run('?sort=shuffle&seed=7').list.map(r => r.file);
   assert.deepEqual(s1, s2, '같은 씨앗 = 같은 차례'); assert.notDeepEqual(s1, s3, '다른 씨앗'); assert.deepEqual(s1.slice().sort(), nw.map(r => r.file).sort(), '섞어도 같은 그림');
 }

@@ -1,0 +1,71 @@
+{
+ "version": 1,
+ "atelier": "bestiary",
+ "built": "2026-12-05T00:00:00.000Z",
+ "source": [
+  "bestiary-atelier-img"
+ ],
+ "rows": [
+  {
+   "card": "gumiho",
+   "name": "구미호",
+   "world": "fantasy",
+   "worldKo": "판타지",
+   "n": 1,
+   "date": "2026-12-05",
+   "style": "bestiary_paint_gloss",
+   "path": "bestiary-atelier-img/records/gumiho/fantasy-casual1.bestiary_paint_gloss-ui.json",
+   "required": "life",
+   "requiredKo": "신수 장소",
+   "family": "active",
+   "familyKo": "운동복",
+   "item": "ski_suit",
+   "itemKo": "스키웨어 — 몸에 붙는 스키 수트",
+   "shade": "neutral",
+   "shadeKo": "화이트 · 뉴트럴",
+   "cosplay": null,
+   "free": null,
+   "s": {
+    "pl": "빛나는 꽃의 바다",
+    "act": "손등에 내려앉은 빛나는 꽃잎",
+    "fr": "얼굴 클로즈업",
+    "ex": "차분함",
+    "cam": "눈높이",
+    "ln": "85mm 인물",
+    "tm": "아침 출근길",
+    "mo": "장신구 가방 장식 · 장비 디테일",
+    "ar": "2:3"
+   }
+  },
+  {
+   "card": "gumiho",
+   "name": "구미호",
+   "world": "fantasy",
+   "worldKo": "판타지",
+   "n": 90,
+   "date": "2026-12-05",
+   "style": "bestiary_paint_gloss",
+   "path": "bestiary-atelier-img/records/gumiho/fantasy-casual90.bestiary_paint_gloss-ui.json",
+   "required": "own",
+   "requiredKo": "캐릭터만의 컷",
+   "family": null,
+   "familyKo": null,
+   "item": null,
+   "itemKo": "환술 무대 마술사",
+   "shade": null,
+   "shadeKo": null,
+   "cosplay": null,
+   "free": null,
+   "s": {
+    "act": "환술 무대 마술사 일",
+    "fr": "3/4",
+    "ex": "차분함",
+    "bd": "3/4 정면",
+    "cam": "아래에서 올려다봄",
+    "ln": "50mm 표준",
+    "mo": "장신구 귀걸이",
+    "ar": "1:1"
+   }
+  }
+ ]
+}

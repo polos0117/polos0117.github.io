@@ -1,0 +1,44 @@
+{
+ "img": {
+  "gumiho": {
+   "byStyle": {
+    "bestiary_paint_gloss": {
+     "byForm": {
+      "lore": {
+       "f": "gumiho_lore_bestiary_paint_gloss_f.webp",
+       "design": "gpt2",
+       "casual": [
+        "gumiho_lore_bestiary_paint_gloss_f_casual1.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual2.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual3.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual4.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual5.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual6.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual7.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual8.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual9.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual10.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual11.webp",
+        "gumiho_lore_bestiary_paint_gloss_f_casual90.webp"
+       ]
+      },
+      "fantasy": {
+       "f": "gumiho_fantasy_bestiary_paint_gloss_f.webp",
+       "design": "ours1",
+       "casual": [
+        "gumiho_fantasy_bestiary_paint_gloss_f_casual1.webp",
+        "gumiho_fantasy_bestiary_paint_gloss_f_casual90.webp"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "added": {
+  "gumiho_lore_bestiary_paint_gloss_f.webp": "2026-12-05",
+  "gumiho_fantasy_bestiary_paint_gloss_f.webp": "2026-12-05",
+  "gumiho_fantasy_bestiary_paint_gloss_f_casual1.webp": "2026-12-05",
+  "gumiho_fantasy_bestiary_paint_gloss_f_casual90.webp": "2026-12-05"
+ }
+}

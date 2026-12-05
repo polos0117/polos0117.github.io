@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..'), SIB = path.resolve(ROOT, '..'), OUT 
 const json = f => { try { return JSON.parse(fs.readFileSync(path.join(SIB, f), 'utf8')); } catch (e) { return null; } };
 const text = f => { try { return fs.readFileSync(path.join(SIB, f), 'utf8'); } catch (e) { return ''; } };
 /* 공방 — 열쇠는 즐겨찾기의 a(gallery-data.js ATELIERS 와 같다) */
-const REPO = { gundam: 'atelier', book: 'book-atelier', pkm: 'pkm-atelier', myth: 'myth-atelier', game: 'game-atelier', element: 'element-atelier', samguk: 'sam-atelier', city: 'city-atelier' };
+const REPO = { gundam: 'atelier', book: 'book-atelier', pkm: 'pkm-atelier', myth: 'myth-atelier', game: 'game-atelier', element: 'element-atelier', samguk: 'sam-atelier', city: 'city-atelier', bestiary: 'bestiary-atelier' };
 
 function build() {
   const out = { version: 1, note: 'tools/search-meta.cjs 가 옆 공방 저장소의 표에서 짓는다 — 손으로 고치지 않는다', groups: {}, ateliers: {} };
@@ -41,6 +41,11 @@ function build() {
         for (const f of n.families || []) { m.names[n.key + '-' + f.key] = f.ko + ' 가문주'; for (const c of f.citizens || []) m.names[n.key + '-' + f.key + '-' + c.key] = c.ko; }
       }
       Object.assign(m.worlds, (d.vocab || {}).world_ko || {});
+    } else if (a === 'bestiary') {
+      const d = json(repo + '/data/bestiary-design.json') || {};
+      for (const c of d.creatures || []) m.names[c.key] = c.ko;
+      for (const [k, w] of Object.entries(d.worlds || {})) if (w && w.ko) m.worlds[k] = w.ko;
+      (styleNames.bestiary_paint_gloss = styleNames.bestiary_paint_gloss || []).push('신수 채색 광택');   /* 신수 공방엔 data/style.json 이 없다 — 화풍 하나(lib/prompt-bestiary.js STYLE_KEY) */
     } else if (a === 'samguk') {
       Object.assign(m.worlds, ((json(repo + '/data/sam-design.json') || {}).vocab || {}).world_ko || {});
     } else if (a === 'game' || a === 'book') {
@@ -58,6 +63,13 @@ function build() {
       for (const g of t1.groups || []) if (g && g.key && g.ko && !out.groups[g.key]) out.groups[g.key] = String(g.ko).split('(')[0].trim();
       for (const p of [].concat(t1.places || [], (t2 && t2.extra_places) || [])) if (p && p.key && p.group) { keyGroup[p.key] = p.group; if (p.ko && !m.places[p.ko]) m.places[p.ko] = p.group; }
       const life = json(repo + '/data/city-life.json');
+      /* 신수 장소(data/bestiary-casual.json places — 묶음 lore_land · urban_legend · dream · world 를 그대로 묶음 열쇠로) */
+      const bc = a === 'bestiary' ? json(repo + '/data/bestiary-casual.json') : null;
+      if (bc) {
+        for (const [gk, g] of Object.entries(bc.groups || {})) if (g && g.ko && !out.groups['b_' + gk]) out.groups['b_' + gk] = String(g.ko).split('(')[0].trim();
+        for (const [gk, list] of Object.entries(bc.places || {})) for (const p of Array.isArray(list) ? list : [].concat(...Object.values(list || {}).filter(Array.isArray))) if (p && p.ko && !m.places[p.ko]) m.places[p.ko] = 'b_' + gk;
+        for (const c of Object.values(bc.creatures || {})) for (const p of c.lore_land || []) if (p && p.ko && !m.places[p.ko]) m.places[p.ko] = 'b_lore_land';
+      }
       if (life && life.cities) for (const c of Object.values(life.cities)) for (const sc of c.scenes || []) if (sc.ko && keyGroup[sc.base] && !m.places[sc.ko]) m.places[sc.ko] = keyGroup[sc.base];
     }
     for (const k of Object.keys(m)) if (!Object.keys(m[k]).length) delete m[k];
