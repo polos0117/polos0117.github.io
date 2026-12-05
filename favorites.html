@@ -253,8 +253,9 @@ const ROOM = {
   element: { room: 'element', name: '원소의 섬', c: '#5fd3e8', dex: '/element-atelier/dex.html' },
   samguk: { room: 'samguk', name: '삼국지 군막', c: '#c9a227', dex: '/sam-atelier/dex.html' },
   city: { room: 'city', name: '도시공방', c: '#9fd3a8', dex: '/city-atelier/index.html?tab=dex' },
+  bestiary: { room: 'bestiary', name: '신수 성소', c: '#e86a6a', dex: '/bestiary-atelier/' },
 };
-const ORDER = ['gundam', 'book', 'pkm', 'myth', 'game', 'element', 'samguk', 'city'];
+const ORDER = ['gundam', 'book', 'pkm', 'myth', 'game', 'element', 'samguk', 'city', 'bestiary'];
 const SLIDE_MS = 6000;
 const F = window.AtelierFavorites;
 const $ = s => document.querySelector(s);
@@ -405,7 +406,7 @@ $('#v-stage').addEventListener('pointercancel', () => { touch = null; });
    첫 줄 갈래 · 옷 · 색(필수 · 코스프레 · 자유 설계 표시), 둘째 줄 장소 · 하는 일 · 구도, 더 보기에 표정 · 시선 · … · 세계 · 시대 · 화면비(있는 칸만).
    일상컷(파일 이름 _casualN.webp)이고 색인이 있는 공방(삼국지 · 원소 · 포켓몬 · 도시)만 — 그 공방의 data/casual-index.json 을 처음 볼 때 한 번 받아 이 쪽에 둔다.
    우리 값은 한글, GPT 가 지은 글(Outfit 줄 · 자유 설계 장면)은 영어 그대로. 펼침은 공방 화면과 같은 열쇠(sessionStorage cnote-open)로 이 탭 동안 기억 ── */
-const CN_REPO = { samguk: 'sam-atelier', element: 'element-atelier', pkm: 'pkm-atelier', city: 'city-atelier' };
+const CN_REPO = { samguk: 'sam-atelier', element: 'element-atelier', pkm: 'pkm-atelier', city: 'city-atelier', bestiary: 'bestiary-atelier' };
 /* 설명 글은 cnote.js(AtelierCnote — 전체 그림 찾기와 같이 쓴다, 2026-11-25) */
 const cnFile = r => AtelierCnote.rowFile(r);
 const cnIdx = new Map();

@@ -332,7 +332,7 @@ const SIZES = [['344', { width: 344, height: 882 }, true], ['1280', { width: 128
       const { ctx, p, errors } = await page(vp, mobile);
       await p.goto(BASE + '/favorites.html'); await p.waitForSelector('#empty');
       assert.equal(await p.locator('.tile').count(), 0); assert(await p.locator('#tools').isHidden(), name + ' 빈 자리엔 칩이 없다');
-      assert.deepEqual(await p.locator('#empty .doors a').evaluateAll(es => es.map(e => e.getAttribute('href'))), ['/atelier/dex.html', '/book-atelier/dex.html', '/pkm-atelier/dex.html', '/myth-atelier/dex.html', '/game-atelier/dex.html', '/element-atelier/dex.html', '/sam-atelier/dex.html', '/city-atelier/index.html?tab=dex'], name + ' 공방 도감으로 가는 문');
+      assert.deepEqual(await p.locator('#empty .doors a').evaluateAll(es => es.map(e => e.getAttribute('href'))), ['/atelier/dex.html', '/book-atelier/dex.html', '/pkm-atelier/dex.html', '/myth-atelier/dex.html', '/game-atelier/dex.html', '/element-atelier/dex.html', '/sam-atelier/dex.html', '/city-atelier/index.html?tab=dex', '/bestiary-atelier/'], name + ' 공방 도감으로 가는 문');
       await targets(p, '#empty .doors a', name); await noOverflow(p, name + ' 빈 자리');
       /* 다른 탭에서 담으면 곧바로 뜬다 */
       await p.evaluate(([k, v]) => { localStorage.setItem(k, v); dispatchEvent(new StorageEvent('storage', { key: k })); }, [KEY, JSON.stringify(SEED.slice(0, 2))]);
