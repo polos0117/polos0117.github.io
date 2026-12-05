@@ -35,7 +35,7 @@ const server = http.createServer((q, s) => {
   const f = path.join(ROOT, decodeURIComponent(url.pathname.replace(/\/$/, '/index.html')));
   fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.setHeader('Content-Type', MIME[path.extname(f)] || 'application/octet-stream'); s.setHeader('Last-Modified', LM.toUTCString()); s.end(d); });
 }).listen(PORT);
-const ROOMS = ['gundam', 'book', 'samguk', 'pokemon', 'myth', 'game', 'dot', 'image', 'element', 'style', 'city', 'fav', 'status', 'sweep', 'review', 'blender'];
+const ROOMS = ['gundam', 'book', 'samguk', 'pokemon', 'myth', 'game', 'dot', 'image', 'element', 'style', 'city', 'bestiary', 'fav', 'status', 'sweep', 'review', 'blender'];
 const CARDS = ROOMS;   /* 도시공방도 2026-11-19 문을 열어 맨 아래 칩에 든다 */
 const TOOLS = { fav: ['favorites.html', 'search.html'], status: ['status.html', 'casual.html'], sweep: 'sweep.html', review: 'review.html', blender: '/blender-cloud/' };   /* 기록실만 둘 — 그림 현황 · 일상컷 목록(2026-11-17 사용자 「허브쪽에 버튼으로도 추가해줘」) */   /* 2026-11-11 하단 버튼 줄 → 대미궁 아래층 · 왕국 남쪽 바다의 방 */
 /* 오늘 기록 — 서재는 오늘 2판 1승에 오늘의 판을 끝냈고 방금(앞으로 한 시간 뒤까지) 다녀갔다, 대장간은 1판, 격납고는 판은 없고 하루 전에 다녀갔다(그 뒤 배포 → 새 소식) */
@@ -60,7 +60,7 @@ const NOW = Date.now(), SEED = {
       await p.goto(BASE + '/'); await p.waitForSelector('.room'); await p.waitForFunction(() => document.querySelector('#stage img').complete);
       /* 방 열여섯 — 다각형·이름표, 맨 아래 칩(공방마다 메인 화면 하나) */
       assert.deepEqual(await p.locator('.room').evaluateAll(es => es.map(e => e.dataset.key)), ROOMS, name + ' 방 열여섯');
-      assert.equal(await p.locator('.pin').count(), 16, '이름표 열여섯'); assert.deepEqual(await p.locator('.chip').evaluateAll(es => es.map(e => e.dataset.key)), CARDS, '칩 열여섯');
+      assert.equal(await p.locator('.pin').count(), 17, '이름표 열일곱'); assert.deepEqual(await p.locator('.chip').evaluateAll(es => es.map(e => e.dataset.key)), CARDS, '칩 열일곱');
       assert.equal(await p.locator('.all-fav, .card').count(), 0, name + ' 하단 버튼 줄 · 카드 줄 없음');
       assert.equal(await p.locator('#lamps circle').count(), 5, name + ' 대미궁 등불 길 다섯');
       for (const k of ROOMS) assert((await p.locator(`.pin[data-key="${k}"] b`).textContent()).length > 2, k + ' 이름');
@@ -154,7 +154,7 @@ const NOW = Date.now(), SEED = {
       assert.equal(await p.locator('.pin[data-key="gundam"] .peek img').getAttribute('src'), '/atelier/img/thumb/RX-78-2_건담_f.webp', name + ' 대미궁 미리보기는 공방 그림');
       await press('#mapsel button[data-map="kingdom"]');
       await p.waitForFunction(() => /kingdom3\.webp/.test(document.querySelector('#mapimg').src) && document.querySelector('#mapimg').complete);
-      const KNAMES = { gundam: '강철 군항', book: '만권 서고성', samguk: '적벽 관문', pokemon: '풀숲 연구촌', myth: '용광 협곡', game: '꿈빛 유원지', dot: '모자이크 들녘', image: '채색 언덕', element: '원소 군도', style: '프리즘 호반', city: '시계탑 왕도', fav: '보석 정원', status: '기록의 등대', sweep: '저울 시험장', review: '검수 관문', blender: '조각가 마을' };
+      const KNAMES = { gundam: '강철 군항', book: '만권 서고성', samguk: '적벽 관문', pokemon: '풀숲 연구촌', myth: '용광 협곡', game: '꿈빛 유원지', dot: '모자이크 들녘', image: '채색 언덕', element: '원소 군도', style: '프리즘 호반', city: '시계탑 왕도', bestiary: '환수 성역', fav: '보석 정원', status: '기록의 등대', sweep: '저울 시험장', review: '검수 관문', blender: '조각가 마을' };
       assert.deepEqual(Object.fromEntries(await p.locator('.pin').evaluateAll(es => es.map(e => [e.dataset.key, e.querySelector('b').textContent]))), KNAMES, name + ' 왕국 지명');
       assert(Object.values(KNAMES).every(n => !/공방/.test(n)), '지명에 「공방」 없음');
       /* 미리보기 — 왕국에선 그 구역을 잘라 낸 그림, 대미궁에선 공방 그림 */
@@ -162,7 +162,7 @@ const NOW = Date.now(), SEED = {
       assert(kpeeks.every(([k, src]) => src === 'img/kingdom3-' + k + '.webp'), name + ' 왕국 미리보기: ' + JSON.stringify(kpeeks));
       for (const [k] of kpeeks) assert(fs.existsSync(path.join(ROOT, 'img/kingdom3-' + k + '.webp')), k + ' 미리보기 파일');
       if (!mobile) { await p.hover('.room[data-key="samguk"]'); assert(await p.locator('.pin[data-key="samguk"].hot .peek').isVisible(), '왕국에서 올리면 미리보기'); }
-      assert.equal(await p.locator('.room').count(), 16, name + ' 왕국 구역 열여섯');
+      assert.equal(await p.locator('.room').count(), 17, name + ' 왕국 구역 열일곱');
       assert.deepEqual(await p.locator('.room.lit').evaluateAll(es => es.map(e => e.dataset.key)), ['book', 'myth'], name + ' 왕국에서도 오늘 불');
       for (const k of ROOMS) {
         const inside = await p.evaluate(k => { const poly = document.querySelector(`.room[data-key="${k}"] polygon`), pin = document.querySelector(`.pin[data-key="${k}"]`);
@@ -200,7 +200,7 @@ const NOW = Date.now(), SEED = {
         assert.equal(await p.locator('#alice').isHidden(), true, '앨리스 그림을 못 받으면 앨리스 없이(방은 바로 열린다)');
         await ctx.route('**/book-atelier-img/sprites/alice/*', r => r.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(ROOT, 'icon-192.png')) }));
         await p.goto(BASE + '/?map=cave'); await p.waitForFunction(() => !document.querySelector('#alice').hidden);
-        assert.equal(await p.locator('#rail button').count(), 16, '옆 위치 줄 — 방마다 하나');
+        assert.equal(await p.locator('#rail button').count(), 17, '옆 위치 줄 — 방마다 하나');
         const top0 = await p.evaluate(() => parseFloat(document.querySelector('#alice').style.top));
         await p.evaluate(() => { const r = ROOMS.find(q => q.key === 'review'), { span } = scrollSpan(); scrollTo(0, r.at[1] / IH * span); });   /* 굴리는 동안 짚는 높이가 0 → IH(scrollSpan) */
         await p.waitForFunction(t => parseFloat(document.querySelector('#alice').style.top) > t + 30, top0, { timeout: 6000 });
@@ -530,6 +530,6 @@ const NOW = Date.now(), SEED = {
       assert.deepEqual(P.errors, [], '밤 연출 오류 없음'); await P.p.evaluate(() => { localStorage.removeItem('atelier_hub_last_v1'); }); await P.ctx.close();
       console.log('PASS 방에 들어가는 연출: 확대 동안 캔버스를 보인 채 민다(평소보다 세게) · 앨리스가 문으로 사라지고 문 빛 · 문 패널은 바로 · 기다림 그대로 · 끝나면 캔버스 감춤 · 지도 자리 · 누르는 자리 · 문 패널은 움직임 끔 때와 같다 · 나올 때 반대로 · 문 링크는 바로 가고 방이 커지며 사라진다 · 밤 덮개와 맞바꿈 · 움직임 끔이면 연출 없음');
     }
-    console.log('PASS 공방 지도: 방 열여섯(공방 열하나 · 도구 다섯, 두 층 1:3)·칩·이름표·카드 · 지도 고르기(대미궁 · 왕국 — 지명 · 구역 · 기억 · ?map=) · 빛나기·미리보기 · 다가가기·문·주소·Esc·뒤로 가기 · 오늘 불·오늘 줄·오늘의 판·새 소식·다녀간 자국 · 세로/가로/PC 넘침 없음, 가로는 폭을 정해 굴린다 · 깊이 패럴랙스(344×882 — 깊이 그림 · 누르는 자리 그대로 · 앨리스 · 안드로이드 기울기/iOS 는 굴림만 · 움직임 끔/못 받음/왕국은 정지 그림)');
+    console.log('PASS 공방 지도: 방 열일곱(공방 열둘 · 도구 다섯, 두 층 1:3)·칩·이름표·카드 · 지도 고르기(대미궁 · 왕국 — 지명 · 구역 · 기억 · ?map=) · 빛나기·미리보기 · 다가가기·문·주소·Esc·뒤로 가기 · 오늘 불·오늘 줄·오늘의 판·새 소식·다녀간 자국 · 세로/가로/PC 넘침 없음, 가로는 폭을 정해 굴린다 · 깊이 패럴랙스(344×882 — 깊이 그림 · 누르는 자리 그대로 · 앨리스 · 안드로이드 기울기/iOS 는 굴림만 · 움직임 끔/못 받음/왕국은 정지 그림)');
   } finally { await br.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

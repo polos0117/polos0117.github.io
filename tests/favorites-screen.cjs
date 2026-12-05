@@ -352,7 +352,7 @@ const SIZES = [['344', { width: 344, height: 882 }, true], ['1280', { width: 128
       assert.equal(await p.locator('#fav-link').textContent(), '즐겨찾기 8', name + ' 머리의 즐겨찾기 수');
       assert.equal(await p.locator('#fav-link').getAttribute('href'), 'favorites.html');
       assert.equal(await p.locator('.chip[data-key="fav"]').getAttribute('href'), 'favorites.html', name + ' 맨 아래 칩');
-      assert.equal(await p.locator('.chip').count(), 16, name + ' 칩 열여섯(공방 열하나 · 도구 다섯 — 도시공방 문을 연 뒤 2026-11-19)');
+      assert.equal(await p.locator('.chip').count(), 17, name + ' 칩 열일곱(공방 열둘 · 도구 다섯 — 신수 공방 문을 연 뒤 2026-12-05)');
       const r = await p.locator('#fav-link').boundingBox(); assert(r.height >= 44, name + ' 머리 링크 누르는 자리');
       await noOverflow(p, name + ' 지도');
       await p.goto(BASE + '/#fav'); await p.waitForSelector('#map.zoomed');
