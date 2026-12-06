@@ -45,7 +45,8 @@ function build() {
       const d = json(repo + '/data/bestiary-design.json') || {};
       for (const c of d.creatures || []) m.names[c.key] = c.ko;
       for (const [k, w] of Object.entries(d.worlds || {})) if (w && w.ko) m.worlds[k] = w.ko;
-      (styleNames.bestiary_paint_gloss = styleNames.bestiary_paint_gloss || []).push('신수 채색 광택');   /* 신수 공방엔 data/style.json 이 없다 — 화풍 하나(lib/prompt-bestiary.js STYLE_KEY) */
+      (styleNames.bestiary_paint_gloss = styleNames.bestiary_paint_gloss || []).push('신수 채색 광택');   /* 신수 공방엔 data/style.json 이 없다 — 화풍은 lib/prompt-bestiary.js STYLES */
+      (styleNames.bestiary_cine_gloss = styleNames.bestiary_cine_gloss || []).push('신수 시네마 광택');   /* 2026-12-06 기본 화풍 */
     } else if (a === 'samguk') {
       Object.assign(m.worlds, ((json(repo + '/data/sam-design.json') || {}).vocab || {}).world_ko || {});
     } else if (a === 'game' || a === 'book') {
