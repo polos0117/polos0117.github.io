@@ -19,6 +19,7 @@
   내 즐겨찾기 — 공방들(건담·책·포켓몬·신화·게임·원소)의 도감 상세(원소는 크게 보기)에서 하트로 담은 그림을 모아 본다.
   담는 쪽은 각 공방의 lib/favorites.js, 읽는 쪽은 여기 favorites.js(원본 — 다섯 곳이 같은 파일). 열쇠 atelier_favorites_v1, 약속은 README 「즐겨찾기」절.
   새것부터 2:3 썸네일. 공방 칩으로 거른다(주소 ?a=book). 누르면 크게 보기 — ← → 키·밀기·Esc, 「그 공방에서 보기」(칸의 link), 빼기.
+  「골라서 빼기」(2026-12-09) — 칸을 눌러 여러 장 고르고 아래 막대에서 한꺼번에 뺀다(보이는 것 모두 · Esc 그만). 뺀 뒤 알림의 「되돌리기」로 제자리에.
   감상 모드는 6초마다 천천히 겹쳐 넘어가고, 손을 대면 멈춘다. 움직임 줄이기면 잠긴다. 저장이 막힌 브라우저면 그렇다고 말한다.
   색과 이름은 공방 지도(index.html)의 ROOMS 와 같다 — 지도에서 바꾸면 아래 ROOM 도 같이(tests/favorites-screen.cjs 가 견준다).
   2026-11-25(사용자 「그 우리 가로보기랑 크게보기 만든거 이거를 공방허브에 즐겨찾기 모음해놓은곳에도 적용해줘. 그리고 즐겨찾기 모음은 최대 한도가 500장인건가?」):
@@ -185,9 +186,34 @@ button { font: inherit; color: inherit; }
   #v-close { background: #0006; border-color: #fff5; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 }
 
-.toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); width: max-content; word-break: keep-all;
+.toast { position: fixed; left: 50%; bottom: calc(22px + var(--bar, 0px) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); width: max-content; word-break: keep-all;
   padding: 9px 16px; border-radius: 18px; background: #f1ece2; color: #111; font: 700 13px/1.3 var(--sans); text-align: center; box-shadow: 0 10px 30px #000a; }
 .toast:empty { display: none; }
+.toast { display: flex; align-items: center; gap: 10px; }
+.toast .undo { min-height: 36px; padding: 0 12px; border: 1px solid #1115; border-radius: 99px; background: #111; color: #f1ece2; cursor: pointer; font: 700 12.5px/1 var(--sans); }
+.toast .undo:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+/* ── 골라서 빼기(2026-12-09) — 고르는 동안 칸을 누르면 크게 보기 대신 고른다. 아래 막대에 수 · 보이는 것 모두 · 고른 것 빼기 · 그만 ── */
+.play.pick { border-color: #ff8a7a88; background: #2a1414b3; color: #ffc4ba; }
+.play.pick:hover, .play.pick:focus-visible { border-color: #ffc4ba; }
+.tile .mark { position: absolute; top: 8px; right: 8px; z-index: 1; display: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fffc; background: #0008; color: #111; font: 900 15px/1 var(--sans); }
+body.picking .tile .mark { display: grid; }
+body.picking .tile[aria-pressed="false"] img { filter: saturate(.6) brightness(.8); }
+.tile[aria-pressed="true"] .mark { border-color: #ff8a7a; background: #ff8a7a; }
+.tile[aria-pressed="true"] .mark::before { content: '✓'; }
+.tile[aria-pressed="true"] .face { box-shadow: inset 0 0 0 1px #ffffff12, 0 0 0 3px #ff8a7a, 0 10px 26px #0008; }
+body.picking .wrap { padding-bottom: calc(40px + var(--bar, 0px) + env(safe-area-inset-bottom)); }
+.pickbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px max(16px, calc((100vw - 1248px) / 2)) calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line); background: #0b0a0ef2; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pickbar[hidden] { display: none; }
+.pickbar .n { flex: 1 1 auto; min-width: 7em; font: 700 14px/1.3 var(--sans); }
+.pickbar .n small { display: block; color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.pickbar button { min-height: 44px; padding: 0 14px; border: 1px solid #ffffff33; border-radius: 99px; background: #000b; cursor: pointer; font: 600 13px/1 var(--sans); white-space: nowrap; }
+.pickbar button:hover, .pickbar button:focus-visible { border-color: var(--gold); color: var(--gold); }
+.pickbar .del { border-color: #ff8a7a; background: #ff8a7a; color: #111; font-weight: 800; }
+.pickbar .del:hover, .pickbar .del:focus-visible { color: #111; filter: brightness(1.08); }
+.pickbar button:disabled { opacity: .4; cursor: default; filter: none; }
+@media (max-width: 560px) { .pickbar .n { flex-basis: 100%; } .pickbar button { flex: 1 1 auto; padding: 0 10px; } }
 footer { text-align: center; color: #6f6973; font-size: 12px; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -207,9 +233,16 @@ footer { text-align: center; color: #6f6973; font-size: 12px; padding: 0 16px ca
   <div class="tools" id="tools" hidden>
     <div class="chips" id="chips" role="group" aria-label="공방으로 거르기"></div>
     <button type="button" class="play" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>감상 모드</button>
+    <button type="button" class="play pick" id="pick" aria-pressed="false">골라서 빼기</button>
     <a class="play find" id="find" href="search.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2a5 5 0 0 1 3.9 8.1l3 3-1.1 1.1-3-3A5 5 0 1 1 7 2zm0 1.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>전체 그림 찾기</a>
   </div>
   <ul class="grid" id="grid" aria-label="담은 그림"></ul>
+  <div class="pickbar" id="pickbar" role="region" aria-label="골라서 빼기" hidden>
+    <span class="n" id="pick-n" aria-live="polite"></span>
+    <button type="button" id="pick-all">보이는 것 모두</button>
+    <button type="button" class="del" id="pick-del" disabled>고른 것 빼기</button>
+    <button type="button" id="pick-end">그만</button>
+  </div>
   <div id="note"></div>
 </main>
 <footer>즐겨찾기는 이 브라우저에만 남는다 · 다른 기기와는 나뉘지 않는다</footer>
@@ -238,7 +271,7 @@ footer { text-align: center; color: #6f6973; font-size: 12px; padding: 0 16px ca
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="favorites.js?v=3"></script>
+<script src="favorites.js?v=4"></script>
 <script src="cnote.js?v=1"></script>
 <script>AtelierFavorites && AtelierFavorites.setMessages && AtelierFavorites.setMessages({ full: '즐겨찾기가 가득 찼어요({max}장) — 몇 장 빼면 다시 담을 수 있어요', quota: '이 브라우저의 저장 공간이 모자라 저장하지 못했어요 — 담아 둔 그림은 그대로예요' });</script>
 <script type="module">
@@ -269,6 +302,10 @@ const okStore = !!F && F.available();
 let filter = new URLSearchParams(location.search).get('a') || 'all';
 if (filter !== 'all' && !ROOM[filter]) filter = 'all';
 let all = [], shown = [];
+/* 골라서 빼기(2026-12-09 사용자 「허브에 즐겨찾기 모음에서 즐겨찾기 한 거 한번에 빼는 기능도 만들어줘」) — 고른 칸은 a + 줄바꿈 + file 로 센다 */
+let picking = false;
+const picked = new Set();
+const pk = e => e.a + '\n' + e.file;
 function read() { all = okStore ? F.list() : []; }
 function setFilter(a) {
   filter = a;
@@ -283,6 +320,7 @@ function paint() {
   if (filter !== 'all' && !all.some(e => e.a === filter)) filter = all.length ? 'all' : filter;
   shown = filter === 'all' ? all : all.filter(e => e.a === filter);
   const counts = {}; for (const e of all) counts[e.a] = (counts[e.a] || 0) + 1;
+  if (!okStore || !all.length) endPick(true);
   if (!okStore) {
     tools.hidden = true; grid.innerHTML = '';
     lede.textContent = '';
@@ -314,9 +352,11 @@ function paint() {
   chips.innerHTML = [['all', '전체', all.length]].concat(rooms.map(a => [a, roomOf(a).name, counts[a]]))
     .map(([a, label, n]) => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${filter === a}" style="--c:${a === 'all' ? 'var(--gold)' : roomOf(a).c}">${esc(label)} <b>${n}</b></button>`).join('');
   grid.innerHTML = shown.map((e, i) => { const r = roomOf(e.a);
-    return `<li><button type="button" class="tile" data-i="${i}" data-a="${esc(e.a)}" data-file="${esc(e.file)}" style="--c:${r.c}" aria-label="${esc(e.title)}${e.sub ? ' · ' + esc(e.sub) : ''} · ${esc(r.name)} — 크게 보기">
-      <span class="face"><img src="${esc(e.thumb || e.full)}" data-full="${esc(e.full)}" alt="" loading="lazy" decoding="async" width="341" height="512"></span>
+    const label = `${esc(e.title)}${e.sub ? ' · ' + esc(e.sub) : ''} · ${esc(r.name)}`;
+    return `<li><button type="button" class="tile" data-i="${i}" data-a="${esc(e.a)}" data-file="${esc(e.file)}" style="--c:${r.c}" aria-label="${label}${picking ? ' — 고르기' : ' — 크게 보기'}"${picking ? ` aria-pressed="${picked.has(pk(e))}"` : ''}>
+      <span class="face"><span class="mark" aria-hidden="true"></span><img src="${esc(e.thumb || e.full)}" data-full="${esc(e.full)}" alt="" loading="lazy" decoding="async" width="341" height="512"></span>
       <span class="cap"><b>${esc(e.title)}</b><i><span>${esc([e.sub, r.name].filter(Boolean).join(' · '))}</span></i></span></button></li>`; }).join('');
+  if (picking) { const have = new Set(all.map(pk)); for (const k of [...picked]) if (!have.has(k)) picked.delete(k); pickBar(); }
 }
 function doorsHTML() { return ORDER.map(a => `<a href="${ROOM[a].dex}" style="--c:${ROOM[a].c}">${esc(ROOM[a].name)} 도감</a>`).join(''); }
 /* 썸네일이 없으면 원본, 그것도 없으면 이름만 */
@@ -324,7 +364,60 @@ grid.addEventListener('error', ev => { const img = ev.target; if (!(img instance
   if (img.dataset.full && img.src !== img.dataset.full && !img.dataset.tried) { img.dataset.tried = '1'; img.src = img.dataset.full; return; }
   img.replaceWith(Object.assign(document.createElement('span'), { className: 'ph', textContent: '그림을 불러오지 못했어요' })); }, true);
 chips.addEventListener('click', ev => { const b = ev.target.closest('.chip'); if (b) setFilter(b.dataset.a); });
-grid.addEventListener('click', ev => { const b = ev.target.closest('.tile'); if (b) openViewer(+b.dataset.i, b); });
+grid.addEventListener('click', ev => { const b = ev.target.closest('.tile'); if (!b) return;
+  if (picking) { const k = b.dataset.a + '\n' + b.dataset.file; if (picked.has(k)) picked.delete(k); else picked.add(k); b.setAttribute('aria-pressed', String(picked.has(k))); pickBar(); }
+  else openViewer(+b.dataset.i, b); });
+
+/* ── 골라서 빼기 — 칸을 눌러 고르고 아래 막대에서 한꺼번에 뺀다. 뺀 뒤 알림의 「되돌리기」로 제자리에 다시 넣는다(favorites.js removeMany · restore).
+   고른 것은 거르기(공방 칩)를 바꿔도 남는다 — 막대의 수는 모든 공방에서 고른 수, 「보이는 것 모두」는 지금 보이는 칸만 ── */
+const pickBtn = $('#pick'), bar = $('#pickbar');
+function barH() { document.body.style.setProperty('--bar', picking && !bar.hidden ? bar.offsetHeight + 'px' : '0px'); }
+function pickBar() {
+  const n = picked.size, vis = shown.filter(e => picked.has(pk(e))).length, allOn = shown.length && vis === shown.length;
+  $('#pick-n').innerHTML = n ? `<b>${n}장</b> 고름` + (n > vis ? `<small>다른 공방에서 고른 ${n - vis}장 포함</small>` : '') : '뺄 그림을 눌러 골라요';
+  $('#pick-all').textContent = allOn ? '보이는 것 풀기' : `보이는 것 모두(${shown.length})`;
+  $('#pick-del').disabled = !n;
+  $('#pick-del').textContent = n ? `고른 ${n}장 빼기` : '고른 것 빼기';
+  barH();
+}
+function startPick() {
+  if (picking || !okStore || !all.length) return;
+  if (!viewer.hidden) closeViewer();
+  picking = true; picked.clear();
+  document.body.classList.add('picking'); bar.hidden = false;
+  pickBtn.setAttribute('aria-pressed', 'true'); pickBtn.textContent = '고르는 중';
+  paint(); pickBar();
+  $('#pick-all').focus();
+}
+function endPick(quiet) {
+  if (!picking) return;
+  picking = false; picked.clear();
+  document.body.classList.remove('picking'); bar.hidden = true;
+  pickBtn.setAttribute('aria-pressed', 'false'); pickBtn.textContent = '골라서 빼기';
+  barH();
+  if (!quiet) { paint(); pickBtn.focus(); }
+}
+pickBtn.addEventListener('click', () => { if (picking) endPick(); else startPick(); });
+$('#pick-end').addEventListener('click', () => endPick());
+$('#pick-all').addEventListener('click', () => {
+  const on = shown.length && shown.every(e => picked.has(pk(e)));
+  for (const e of shown) if (on) picked.delete(pk(e)); else picked.add(pk(e));
+  for (const b of grid.querySelectorAll('.tile')) b.setAttribute('aria-pressed', String(picked.has(b.dataset.a + '\n' + b.dataset.file)));
+  pickBar();
+});
+$('#pick-del').addEventListener('click', () => {
+  const want = all.filter(e => picked.has(pk(e)));
+  if (!want.length) return;
+  const out = F.removeMany(want);   /* onChange 가 다시 그린다 */
+  if (!out.length) { toast(F.message() || '저장이 막혀 빼지 못했어요 — 담아 둔 그림은 그대로예요'); return; }
+  picked.clear();
+  if (all.length) pickBar(); else endPick(true);
+  toast(`즐겨찾기에서 ${out.length}장 뺐어요`, '되돌리기', () => {
+    const n = F.restore(out);
+    toast(n ? `${n}장 다시 담았어요` : (F.message() || '저장이 막혀 되돌리지 못했어요'));
+  });
+});
+
 
 /* ── 크게 보기 ── */
 let at = -1, back = null, layer = 0, playing = false, timer = 0, pushed = false;
@@ -365,6 +458,7 @@ function closeViewer(fromPop) {
   const t = back && back.isConnected ? back : grid.querySelector(`.tile[data-i="${Math.min(at, shown.length - 1)}"]`) || $('#play');
   if (t && t.focus) t.focus();
 }
+addEventListener('resize', barH);
 addEventListener('popstate', () => { if (!viewer.hidden) closeViewer(true); });
 function step(d) { show(at + d, false); }
 $('#v-prev').addEventListener('click', () => { pause(); step(-1); });
@@ -379,6 +473,7 @@ $('#v-remove').addEventListener('click', () => {
 });
 /* ← → · Esc · Tab 은 안에서만 */
 document.addEventListener('keydown', ev => {
+  if (picking && viewer.hidden && ev.key === 'Escape' && !ev.altKey && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); endPick(); return; }
   if (viewer.hidden || ev.altKey || ev.ctrlKey || ev.metaKey) return;
   if (ev.key === 'Escape') { ev.preventDefault(); closeViewer(); return; }
   if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); pause(); step(ev.key === 'ArrowRight' ? 1 : -1); return; }
@@ -449,11 +544,17 @@ function stopPlay(say) {
 }
 function pause() { if (playing) stopPlay(true); }
 $('#v-play').addEventListener('click', () => { if (playing) stopPlay(false); else startPlay(); });
-$('#play').addEventListener('click', ev => { openViewer(0, ev.currentTarget); startPlay(); });
+$('#play').addEventListener('click', ev => { if (picking) endPick(true); openViewer(0, ev.currentTarget); startPlay(); });
 (reduced.addEventListener ? reduced.addEventListener.bind(reduced, 'change') : reduced.addListener.bind(reduced))(lockPlay);
 
 let toastT = 0;
-function toast(s) { const t = $('#toast'); t.textContent = s; clearTimeout(toastT); toastT = setTimeout(() => { t.textContent = ''; }, 2200); }
+/* 단추가 붙은 알림(되돌리기)은 누를 틈을 더 준다 — 8초 */
+function toast(s, act, fn) {
+  const t = $('#toast'); t.textContent = s; clearTimeout(toastT);
+  if (act) { const b = Object.assign(document.createElement('button'), { type: 'button', className: 'undo', textContent: act });
+    b.addEventListener('click', () => { clearTimeout(toastT); t.textContent = ''; fn(); }, { once: true }); t.append(b); }
+  toastT = setTimeout(() => { t.textContent = ''; }, act ? 8000 : 2200);
+}
 
 /* 다른 탭(공방 도감)에서 담거나 빼면 다시 그린다. 보던 그림이 빠졌으면 같은 자리의 다음 것으로 */
 if (F) F.onChange(() => {

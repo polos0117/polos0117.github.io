@@ -53,6 +53,17 @@ const memory = () => { const m = {}; return { getItem: k => (k in m ? m[k] : nul
   const { F: Q } = sandbox({ getItem: qm.getItem, removeItem: qm.removeItem, setItem: () => { const x = new Error('quota'); x.name = 'QuotaExceededError'; x.code = 22; throw x; } });
   assert.equal(Q.toggle(e(8)), false, '저장 공간이 모자라면 못 담는다'); assert.equal(Q.error(), 'quota'); assert.match(Q.message(), /저장 공간이 모자라/);
   assert.deepEqual(Array.from(Q.list(), x => x.file), ['f7.webp'], '못 담아도 담아 둔 칸은 그대로');
+  /* 한꺼번에 빼기 · 되돌리기(2026-12-09) — 한 번 쓰고 사건도 한 번, 되돌리면 제자리(at 새것부터) */
+  const rm = memory(), { F: R, events: rev } = sandbox(rm);
+  rm.setItem(KEY, JSON.stringify([5, 4, 3, 2, 1].map(i => ({ ...e(i), at: '2026-12-0' + i + 'T00:00:00.000Z' }))));
+  const before = Array.from(R.list(), x => x.file), n0 = rev.length;
+  const out = R.removeMany([{ a: 'book', file: 'f2.webp' }, { a: 'book', file: 'f4.webp' }, { a: 'myth', file: 'f1.webp' }, { a: 'book', file: 'nope.webp' }, null]);
+  assert.deepEqual(Array.from(out, x => x.file).sort(), ['f2.webp', 'f4.webp'], '있는 칸만 빠진다(공방이 다르면 다른 칸)');
+  assert.equal(rev.length - n0, 1, '사건 한 번'); assert.equal(R.count(), 3);
+  assert.deepEqual(Array.from(R.removeMany([{ a: 'book', file: 'nope.webp' }])), [], '뺄 게 없으면 빈 목록');
+  assert.equal(R.restore(out), 2, '다시 넣은 수'); assert.deepEqual(Array.from(R.list(), x => x.file), before, '되돌리면 제자리');
+  assert.equal(R.restore(out), 0, '이미 있으면 건너뛴다');
+  assert.deepEqual(Array.from(B.removeMany([{ a: 'book', file: 'f1.webp' }])), [], '막힌 저장소 — 빈 목록'); assert.equal(B.restore([e(1)]), 0);
 }
 
 /* 지도의 방 색 — favorites.html 의 ROOM 이 같아야 한다(즐겨찾기의 pkm = 지도의 pokemon) */
@@ -185,6 +196,33 @@ const SIZES = [['344', { width: 344, height: 882 }, true], ['1280', { width: 128
       await p.keyboard.press('Escape'); await p.waitForSelector('#viewer[hidden]', { state: 'attached' });
       assert.equal(await p.locator('.tile').count(), 7, name + ' 칸도 빠졌다');
       assert.equal(await p.locator('.chip[data-a="pkm"] b').textContent(), '1', name + ' 칩 수도');
+
+      /* 골라서 빼기(2026-12-09) — 고르는 동안 칸은 크게 보기를 열지 않는다. 뺀 뒤 되돌리기로 제자리 */
+      const seven = (await stored(p)).map(e => e.file);
+      await press('#pick'); await p.waitForSelector('#pickbar:not([hidden])');
+      assert.equal(await p.locator('#pick-del').isDisabled(), true, name + ' 안 고르면 못 뺀다');
+      await press('.tile[data-i="0"]'); await press('.tile[data-i="2"]');
+      assert.equal(await p.locator('#viewer').isHidden(), true, name + ' 고르기 — 크게 보기 안 열림');
+      assert.equal(await p.locator('.tile[data-i="0"]').getAttribute('aria-pressed'), 'true');
+      assert.match(await p.locator('#pick-n').textContent(), /2장/, name + ' 고른 수');
+      await targets(p, '#pickbar button', name);
+      await noOverflow(p, name + ' 고르기');
+      await press('#pick-del');
+      assert.deepEqual((await stored(p)).map(e => e.file), seven.filter((f, i) => i !== 0 && i !== 2), name + ' 고른 두 장이 빠졌다');
+      assert.equal(await p.locator('.tile').count(), 5); assert.match(await p.locator('#toast').textContent(), /2장 뺐어요/);
+      assert.equal(await p.locator('#pickbar').isVisible(), true, name + ' 빼고도 고르기는 이어진다');
+      const tb = await p.locator('#toast').boundingBox(), bb = await p.locator('#pickbar').boundingBox();
+      assert(tb.y + tb.height <= bb.y + 1, name + ' 알림이 막대를 가리지 않는다');
+      await press('#toast .undo');
+      assert.deepEqual((await stored(p)).map(e => e.file), seven, name + ' 되돌리면 제자리');
+      assert.equal(await p.locator('.tile').count(), 7);
+      await press('.chip[data-a="book"]'); await press('#pick-all');
+      assert.match(await p.locator('#pick-n').textContent(), /2장/, name + ' 보이는 것 모두');
+      await press('#pick-all'); assert.equal(await p.locator('#pick-del').isDisabled(), true, name + ' 보이는 것 풀기');
+      await press('.chip[data-a="all"]');
+      await p.keyboard.press('Escape'); assert.equal(await p.locator('#pickbar').isHidden(), true, name + ' Esc 그만');
+      assert.equal(await p.locator('#pick').getAttribute('aria-pressed'), 'false');
+      await press('.tile[data-i="0"]'); await p.waitForSelector('#viewer:not([hidden])'); await p.keyboard.press('Escape');
       assert.deepEqual(errors, [], name + ' 오류 없음');
       await ctx.close();
     }

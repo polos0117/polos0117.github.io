@@ -155,7 +155,7 @@ https://polos0117.github.io/ — 건담 · 삼국지 · 포켓몬 · 신화 무�
 | `link` | 그 공방 도감에서 이 그림을 여는 절대 경로 — 건담·포켓몬 `?mech=&pic=`, 신화 `?card=&pic=`, 책 `?book=&pic=`, 원소 `?nation=&card=&pic=`(크게 보기로 연다) |
 | `at` | 담은 때(ISO) |
 
-API(`window.AtelierFavorites`): `has(a, file)` · `toggle(칸)` → 담겼으면 참 · `list()` · `count(a?)` · `remove(a, file)` · `onChange(cb)`(다른 탭의 storage 사건 + 같은 탭의 `atelier-favorites` 사건, 그만두는 함수를 돌려준다) · `available()` · `MAX` · `room()`(남은 자리) · `error()`(마지막 toggle · remove 가 못 한 까닭 — `full` · `quota` · `blocked` · 빈 글) · `message()`(`full` · `quota` 의 알림 말, 아니면 빈 글 — 공방 하트는 `FAV.message() || 막힘 말`).
+API(`window.AtelierFavorites`): `has(a, file)` · `toggle(칸)` → 담겼으면 참 · `list()` · `count(a?)` · `remove(a, file)` · `removeMany([{a, file}, …])`(한 번에 빼고 뺀 칸 목록을 돌려준다 — 막히면 빈 목록) · `restore(칸 목록)`(removeMany 가 돌려준 칸을 제 자리로, 넣은 수 — 모음 화면의 「골라서 빼기」 · 되돌리기, 2026-12-09) · `onChange(cb)`(다른 탭의 storage 사건 + 같은 탭의 `atelier-favorites` 사건, 그만두는 함수를 돌려준다) · `available()` · `MAX` · `room()`(남은 자리) · `error()`(마지막 toggle · remove 가 못 한 까닭 — `full` · `quota` · `blocked` · 빈 글) · `message()`(`full` · `quota` 의 알림 말, 아니면 빈 글 — 공방 하트는 `FAV.message() || 막힘 말`).
 
 **한도 3000 의 셈(2026-11-25)** — 칸 하나는 JSON 으로 약 500자(실제 그림 2만 7천여 장의 이름으로 지어 잼: 평균 499 · 95% 572자 — 주소의 한글이 `%XX` 로 세 배가 돼 길다). localStorage 는 출처(polos0117.github.io — 공방 모음과 모든 공방이 함께)마다 약 5M 자. 3000칸 ≈ 1.5M 자(95% 값으로 1.7M). 같은 출처의 다른 열쇠 — 공방마다 본 것 목록(`*_seen_v1`, 하루치만 남겨 작다) · 판 기록 · 설정 · 도트(`atelier_dot_v1`) · 검수(`atelier_review_v1`) · 시험(`atelier_sweep_v1`) — 은 보통 다 합쳐 수백 K 자 아래라 3M 자 넘게 남는다. 그래도 저장 공간이 모자라면(`QuotaExceededError`) 담기 · 빼기가 「저장 공간이 모자라…」 를 알리고 담아 둔 칸은 그대로다(저장은 통째로 바뀌거나 안 바뀐다).
 저장이 막힌 브라우저(사생활 창 등)에서는 던지지 않는다 — 읽으면 빈 목록, 담기는 거짓을 돌려주고 화면이 "못 담았다"·"저장이 막혔다" 를 말한다.

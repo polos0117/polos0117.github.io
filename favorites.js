@@ -14,6 +14,9 @@
    API(window.AtelierFavorites)
      has(a, file) → 참/거짓 · list() → 칸 목록(복사본) · count(a?) → 수 · MAX · room() → 더 담을 수 있는 수
      toggle(칸) → 담겼으면 참, 빠졌거나 못 담았으면 거짓 · remove(a, file) → 뺐으면 참
+     removeMany([{a, file}, …]) → 뺀 칸 목록(되돌리기용 — 저장이 막혔으면 빈 목록, error() 에 까닭). 한 번 읽고 한 번 쓴다(사건도 한 번)
+     restore(칸 목록) → 다시 넣은 수 — removeMany 가 돌려준 칸을 제 자리(at 새것부터)로. 이미 있는 칸은 건너뛰고 MAX 를 넘기지 않는다
+       2026-12-09 사용자 「허브에 즐겨찾기 모음에서 즐겨찾기 한 거 한번에 빼는 기능도 만들어줘」 — 공방 모음 favorites.html 의 「골라서 빼기」 · 되돌리기
      error() → 마지막 toggle · remove 가 못 한 까닭: '' · 'full'(MAX 칸이 다 찼다) · 'quota'(브라우저 저장 공간이 모자라다) · 'blocked'(저장이 막혔다)
      message(까닭?) → 'full' · 'quota' 일 때 알릴 말(한글), 아니면 '' — 'blocked' 말은 공방마다의 낱말 표(dex.fav.blocked)가 맡는다.
        화면은 sayFav(on ? 담았다 : 담겨 있었으면 뺐다 : (FAV.message() || 막혔다)) 꼴로 쓴다. 못 담아도 담아 둔 칸은 그대로다(저장은 통째로 바꾸거나 안 바꾼다).
@@ -67,6 +70,27 @@
     l.splice(i, 1);
     return write(l);
   }
+  function removeMany(items) {
+    last = '';
+    var l = read(), want = {}, keep = [], out = [], i;
+    for (i = 0; i < (items || []).length; i++) if (valid(items[i])) want[items[i].a + '\n' + items[i].file] = 1;
+    for (i = 0; i < l.length; i++) (want[l[i].a + '\n' + l[i].file] ? out : keep).push(l[i]);
+    if (!out.length) return [];
+    return write(keep) ? out : [];
+  }
+  function restore(entries) {
+    last = '';
+    var l = read(), n = 0, i, e;
+    for (i = 0; i < (entries || []).length; i++) {
+      e = entries[i];
+      if (!valid(e) || at(l, e.a, e.file) >= 0) continue;
+      if (l.length >= MAX) { last = 'full'; break; }
+      l.push(clean(e)); n++;
+    }
+    if (!n) return 0;
+    l.sort(function (x, y) { return x.at < y.at ? 1 : x.at > y.at ? -1 : 0; });   /* 새것부터 — 담은 때(at) 차례 */
+    return write(l) ? n : 0;
+  }
   function toggle(entry) {
     last = '';
     if (!valid(entry)) return false;
@@ -96,7 +120,7 @@
     root.addEventListener(EVENT, fire);
     return function () { root.removeEventListener('storage', onStorage); root.removeEventListener(EVENT, fire); };
   }
-  var api = { KEY: KEY, MAX: MAX, EVENT: EVENT, has: has, list: list, count: count, room: room, toggle: toggle, remove: remove, error: error, message: message, setMessages: setMessages, onChange: onChange, available: available };
+  var api = { KEY: KEY, MAX: MAX, EVENT: EVENT, has: has, list: list, count: count, room: room, toggle: toggle, remove: remove, removeMany: removeMany, restore: restore, error: error, message: message, setMessages: setMessages, onChange: onChange, available: available };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AtelierFavorites = api;
 })(typeof window !== 'undefined' ? window : this);
