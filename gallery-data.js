@@ -39,7 +39,7 @@
       /* 도시는 ?tab=dex&city=<도시>&card=<도시 또는 도시-명소>&pic= (lib/walk-core.js · city-view.js 즐겨찾기 link 와 같다) */
       link: function (card, file) { return '/city-atelier/index.html?' + qs({ tab: 'dex', city: String(card).split('-')[0], card: card, pic: file }); } },
     /* 신수(2026-12-05 사용자 「응 그것도 넣어줘」) — 그림 저장소 하나, 썸네일 없음(lib/img.js thumbURL = 원본). 도감 주소 ?c=<신수>&w=<세계>&p=<파일>, 세계는 파일 이름 <신수>_<세계>_… */
-    { a: 'bestiary', repo: 'bestiary-atelier', name: '신수 성소', c: '#e86a6a', index: true, nothumb: true, bases: [G + '/bestiary-atelier-img/img/'],
+    { a: 'bestiary', repo: 'bestiary-atelier', name: '신수 성소', c: '#e86a6a', index: true, nothumb: true, bases: [1, 2].map(function (i) { return G + '/bestiary-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-12-09 둘째 저장소 bestiary-atelier-img-2 — 사용자 「신수공방 이미지 저장소 2번으로 바꿔줘」 */
       link: function (card, file) { return '/bestiary-atelier/?' + qs({ c: card, w: String(file).slice(String(card).length + 1).split('_')[0], pic: file }); } }
   ];
   var BY = {}; ATELIERS.forEach(function (d) { BY[d.a] = d; });
