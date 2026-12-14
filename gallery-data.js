@@ -30,16 +30,17 @@
       link: function (card, file) { return '/myth-atelier/dex.html?' + qs({ card: card, pic: file }); } },
     { a: 'game', repo: 'game-atelier', name: '게임 오락실', c: '#ff6ad5', bases: [G + '/game-atelier-img/img/'],
       link: function (card, file) { return '/game-atelier/dex.html?' + qs({ game: card, pic: file }); } },
-    { a: 'element', repo: 'element-atelier', name: '원소의 섬', c: '#5fd3e8', index: true, bases: [1, 2, 3, 4].map(function (i) { return G + '/element-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),
+    { a: 'element', repo: 'element-atelier', name: '원소의 섬', c: '#5fd3e8', index: true, bases: [1, 2, 3, 4, 5].map(function (i) { return G + '/element-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),
       /* 원소는 주소가 층이다(lib/walk-core.js) — 나라 n = 카드 열쇠 앞 마디, 목록 층에서 그 카드 · 그 그림 */
       link: function (card, file) { return '/element-atelier/index.html?' + qs({ n: String(card).split('-')[0], mode: 'list', card: card, pic: file }); } },
-    { a: 'samguk', repo: 'sam-atelier', name: '삼국지 군막', c: '#c9a227', index: true, bases: [1, 2, 3, 4].map(function (i) { return G + '/sam-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-11-30 넷째 저장소 sam-atelier-img-4 — 사용자 「삼국지 공방만 이미지 저장소 3번 거의 다 차서 4번으로 옮겨줘」 */
+    { a: 'samguk', repo: 'sam-atelier', name: '삼국지 군막', c: '#c9a227', index: true, bases: [1, 2, 3, 4, 5].map(function (i) { return G + '/sam-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-11-30 넷째 저장소 sam-atelier-img-4 — 사용자 「삼국지 공방만 이미지 저장소 3번 거의 다 차서 4번으로 옮겨줘」 */
       link: function (card, file) { return '/sam-atelier/dex.html?' + qs({ card: card, pic: file }); } },
     { a: 'city', repo: 'city-atelier', name: '도시공방', c: '#9fd3a8', index: true, bases: [1, 2, 3].map(function (i) { return G + '/city-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-12-08 셋째 저장소 city-atelier-img-3 — 사용자 「img-2 구조 똑같이 세워서 저장소 연결 변경해줘」. 2026-11-28 둘째 저장소 city-atelier-img-2 — 사용자 「도시공방 이미지 저장소 바꿔줘. 2번으로」 */
       /* 도시는 ?tab=dex&city=<도시>&card=<도시 또는 도시-명소>&pic= (lib/walk-core.js · city-view.js 즐겨찾기 link 와 같다) */
       link: function (card, file) { return '/city-atelier/index.html?' + qs({ tab: 'dex', city: String(card).split('-')[0], card: card, pic: file }); } },
     /* 신수(2026-12-05 사용자 「응 그것도 넣어줘」) — 그림 저장소 하나, 썸네일 없음(lib/img.js thumbURL = 원본). 도감 주소 ?c=<신수>&w=<세계>&p=<파일>, 세계는 파일 이름 <신수>_<세계>_… */
-    { a: 'bestiary', repo: 'bestiary-atelier', name: '신수 성소', c: '#e86a6a', index: true, nothumb: true, bases: [1, 2].map(function (i) { return G + '/bestiary-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-12-09 둘째 저장소 bestiary-atelier-img-2 — 사용자 「신수공방 이미지 저장소 2번으로 바꿔줘」 */
+    { a: 'bestiary', repo: 'bestiary-atelier', name: '신수 성소', c: '#e86a6a', index: true, nothumb: true, bases: [1, 2, 3].map(function (i) { return G + '/bestiary-atelier-img' + (i > 1 ? '-' + i : '') + '/img/'; }),   /* 2026-12-09 둘째 저장소 bestiary-atelier-img-2 — 사용자 「신수공방 이미지 저장소 2번으로 바꿔줘」 */
+      /* 2026-12-14 원소 · 삼국 다섯째(element-atelier-img-5 · sam-atelier-img-5) · 신수 셋째(bestiary-atelier-img-3) — 사용자 「원소, 신수, 삼국지 공방의 그림 저장소 윗 버전으로 올려줘」 */
       link: function (card, file) { return '/bestiary-atelier/?' + qs({ c: card, w: String(file).slice(String(card).length + 1).split('_')[0], pic: file }); } }
   ];
   var BY = {}; ATELIERS.forEach(function (d) { BY[d.a] = d; });
